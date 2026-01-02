@@ -1,0 +1,32 @@
+const express = require('express');
+const axios = require('axios');
+const app = express();
+const port = process.env.PORT || 3000;
+
+// Página de inicio (opcional)
+app.get('/', (req, res) => {
+    res.send('<h1>RezzyNode Official Server is Online</h1>');
+});
+
+// LA RUTA MÁGICA: Esta es la que usa tu Maker
+app.get('/raw/:id', async (req, res) => {
+    const pasteId = req.params.id;
+    const pastefyUrl = `https://pastefy.app/${pasteId}/raw`;
+
+    try {
+        const response = await axios.get(pastefyUrl);
+        
+        // Configuramos las cabeceras para que Roblox no lo bloquee
+        res.set('Content-Type', 'text/plain; charset=utf-8');
+        res.set('Access-Control-Allow-Origin', '*');
+        
+        // Enviamos el código del script a Roblox
+        res.send(response.data);
+    } catch (error) {
+        res.status(404).send("-- Error: RezzyNode no pudo encontrar el script en Pastefy --");
+    }
+});
+
+app.listen(port, () => {
+    console.log(`RezzyNode corriendo en el puerto ${port}`);
+});
